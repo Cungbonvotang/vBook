@@ -36,6 +36,17 @@
       "description": "Đọc truyện trên trang Sáng Tác Việt (sangtacviet.app)",
       "type": "novel",
       "locale": "vi_VN"
+    },
+    {
+      "name": "笔趣阁 biquge.tw",
+      "author": "Cungbonvotang",
+      "path": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/biquge/plugin.zip",
+      "version": 1,
+      "source": "https://www.biquge.tw",
+      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/biquge/icon.png",
+      "description": "Đọc truyện trên trang 笔趣阁 (biquge.tw)",
+      "type": "chinese_novel",
+      "locale": "zh_CN"
     }
   ]
 }
