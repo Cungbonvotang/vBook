@@ -2,9 +2,9 @@
   "metadata": {
     "name": "twkan",
     "author": "Cungbonvotang",
-    "version": 1,
+    "version": 2,
     "source": "https://twkan.com",
-    "regexp": "(https?://)?(www\\.)?twkan\\.com/(book|txt)/\\d+",
+    "regexp": "(https?://)?(www\\.)?twkan\\.com/(book/\\d+\\.html|txt/\\d+(/\\d+)?(\\.html)?)/?",
     "description": "Đọc truyện trên trang 台灣小說網 (twkan.com)",
     "locale": "zh_CN",
     "language": "javascript",

@@ -2,9 +2,9 @@
   "metadata": {
     "name": "飘天文学 piaotia",
     "author": "Cungbonvotang",
-    "version": 1,
+    "version": 2,
     "source": "https://www.piaotia.com",
-    "regexp": "(https?://)?(www\\.)?piaotia\\.com/(bookinfo|html)/\\d+/\\d+",
+    "regexp": "(https?://)?(www\\.)?piaotia\\.com/(bookinfo/\\d+/\\d+\\.html|html/\\d+/\\d+/?(index\\.html|\\d+\\.html)?)/?",
     "description": "Đọc truyện trên trang 飘天文学 (piaotia.com)",
     "locale": "zh_CN",
     "language": "javascript",
