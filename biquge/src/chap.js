@@ -1,32 +1,76 @@
-load('config.js');
+load("config.js");
 
-function pageText(doc) {
-    let box = doc.select("#chaptercontent").first();
-    if (!box) return "";
-    let lines = [];
-    box.select("p").forEach(function (p) {
-        let line = p.text().replace(/ /g, " ").trim();
-        if (line) lines.push(line);
+function cleanHtml(html) {
+    if (!html) return "";
+    html = (html + "").replace(/&nbsp;/g, " ");
+    html = html.replace(/[\u200b-\u200f\ufeff]/g, "");
+    html = html.replace(/www\.biquge\.tw/gi, "");
+    html = html.replace(/biquge\.tw/gi, "");
+    html = html.replace(/本章未完[^<\n]*下一页[^<\n]*/g, "");
+    html = html.replace(/请记住本书首发域名[^<\n]*/g, "");
+    html = html.replace(/(?:<br\s*\/?>\s*){3,}/gi, "<br><br>");
+    html = html.replace(/<p>\s*<\/p>/gi, "");
+    return html.trim();
+}
+
+function extractBody(doc) {
+    var contentEl = doc.select("#chaptercontent").first();
+    if (!contentEl) contentEl = doc.select(".read-content, #content").first();
+    if (!contentEl) return "";
+
+    contentEl.select("script, style, iframe, ins, .con_ad, .dahengfu, div[class*=ad], a").remove();
+    return cleanHtml(contentEl.html() + "");
+}
+
+function findNextPage(doc) {
+    var nextEl = doc.select("#next_url").first();
+    if (nextEl) {
+        var t = (nextEl.text() + "").trim();
+        if (t === "下一页" || t === "下一頁") {
+            return normalizeUrl(nextEl.attr("href") + "");
+        }
+    }
+
+    var found = "";
+    doc.select("a").forEach(function (a) {
+        if (found) return;
+        var text = (a.text() + "").trim();
+        if (text === "下一页" || text === "下一頁") {
+            var href = (a.attr("href") + "").trim();
+            if (href && href !== "#" && href.indexOf("javascript") < 0) {
+                found = normalizeUrl(href);
+            }
+        }
     });
-    return lines.join("<br>");
+    return found || null;
 }
 
 function execute(url) {
-    let doc = fetchDoc(normalizeUrl(url));
-    if (!doc) return Response.error("Không tải được nội dung chương");
+    url = normalizeHost(url);
+    var parts = [];
+    var seen = {};
+    var currentUrl = url;
+    var guard = 0;
 
-    let parts = [pageText(doc)];
-    // Long chapters are split into pages: the title ends with "（1 / 3）"
-    // and the bottom link reads "下一页" until the last page.
-    for (let i = 0; i < 20; i++) {
-        let next = doc.select("#next_url").first();
-        if (!next || !/下一[页頁]/.test(next.text())) break;
-        doc = fetchDoc(absUrl(next.attr("href")));
-        if (!doc) break;
-        parts.push(pageText(doc));
+    while (currentUrl && !seen[currentUrl] && guard < 15) {
+        seen[currentUrl] = true;
+        guard++;
+
+        var res = loadPage(currentUrl);
+        if (!res.ok || !res.doc) {
+            if (parts.length > 0) break;
+            return Response.error("Không thể tải nội dung chương (HTTP " + res.status + ")");
+        }
+
+        var body = extractBody(res.doc);
+        if (body) parts.push(body);
+
+        currentUrl = findNextPage(res.doc);
     }
 
-    let text = parts.filter(Boolean).join("<br>");
-    if (!text) return Response.error("Không tìm thấy nội dung chương");
-    return Response.success(text);
+    if (parts.length === 0) {
+        return Response.error("Không tìm thấy nội dung chương");
+    }
+
+    return Response.success(parts.join("<br><br>") + "");
 }

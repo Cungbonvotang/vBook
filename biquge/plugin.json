@@ -2,10 +2,10 @@
   "metadata": {
     "name": "笔趣阁 biquge.tw",
     "author": "Cungbonvotang",
-    "version": 1,
+    "version": 2,
     "source": "https://www.biquge.tw",
-    "regexp": "(https?://)?(www\\.|m\\.)?biquge\\.tw/book/\\d+(\\.html|/(\\d+(_\\d+)?\\.html)?)/?",
-    "description": "Đọc truyện trên trang 笔趣阁 (biquge.tw)",
+    "regexp": "(https?://)?(www\\.|m\\.)?biquge\\.tw/book/\\d+(\\.html|/)?",
+    "description": "Đọc truyện chữ Trung trên trang www.biquge.tw (hỗ trợ vượt 403/Cloudflare bằng Browser)",
     "locale": "zh_CN",
     "language": "javascript",
     "type": "chinese_novel",
@@ -18,13 +18,5 @@
     "search": "search.js",
     "toc": "toc.js",
     "chap": "chap.js"
-  },
-  "config": {
-    "DOMAIN": {
-      "title": "Domain",
-      "default": "https://www.biquge.tw",
-      "mode": "input",
-      "format": "text"
-    }
   }
 }

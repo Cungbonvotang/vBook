@@ -1,98 +1,94 @@
 let BASE_URL = "https://www.biquge.tw";
 try {
-    if (DOMAIN) {
-        BASE_URL = DOMAIN;
+    if (CONFIG_URL) {
+        BASE_URL = CONFIG_URL;
     }
 } catch (error) {
 }
-BASE_URL = BASE_URL.replace(/\/+$/, "");
 
-function normalizeUrl(url) {
-    return url.replace(/^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.|m\.)?([^:\/\n?]+)/img, BASE_URL);
-}
-
-function absUrl(url) {
-    if (!url) return "";
-    url = url.trim().replace(/&amp;/g, "&");
-    if (url.indexOf("//") === 0) return "https:" + url;
-    if (/^https?:\/\/(www\.|m\.)?biquge\.tw/.test(url)) return normalizeUrl(url);
-    if (url.indexOf("http") === 0) return url;
-    return BASE_URL + (url.indexOf("/") === 0 ? "" : "/") + url;
-}
-
-function bookId(url) {
-    let m = url.match(/\/book\/(\d+)/);
-    return m ? m[1] : "";
-}
-
-function isChallenge(text) {
-    return /<title>\s*(Just a moment|Attention Required)/i.test(text);
-}
-
-// The site is behind Cloudflare. A plain request works once the app holds
-// the clearance cookie; otherwise open the page in the app's browser so the
-// reader can pass the check there.
-function fetchDoc(url) {
-    let response = fetch(url);
-    if (response.ok) {
-        let text = response.text();
-        if (!isChallenge(text)) return Html.parse(text);
-    }
-    let browser = Engine.newBrowser();
+function getUA() {
     try {
-        browser.launch(url, 15000);
-        let doc = browser.html();
-        for (let i = 0; i < 8 && doc && isChallenge(doc.html()); i++) {
-            browser.callJs("1", 2000);
-            doc = browser.html();
+        return UserAgent.android();
+    } catch (e) {
+        return "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36";
+    }
+}
+
+function isChallengeHtml(html) {
+    if (!html) return true;
+    var lower = (html + "").toLowerCase();
+    return lower.indexOf("just a moment") >= 0
+        || lower.indexOf("cf-browser-verification") >= 0
+        || lower.indexOf("checking your browser") >= 0
+        || lower.indexOf("attention required! | cloudflare") >= 0
+        || lower.indexOf("enable javascript and cookies to continue") >= 0
+        || lower.indexOf("403 forbidden") >= 0;
+}
+
+function fetchViaBrowser(url) {
+    var browser = Engine.newBrowser();
+    try {
+        browser.setUserAgent(getUA());
+        try {
+            browser.block([
+                ".*\\.(png|jpg|jpeg|gif|webp|woff|woff2|ttf|svg|ico)(\\?.*)?$"
+            ]);
+        } catch (e) {
         }
-        if (doc && !isChallenge(doc.html())) return doc;
+        browser.launch(url, 15000);
+        var doc = browser.html();
+        var htmlStr = doc ? (doc.html() + "") : "";
+
+        // Nếu trang Cloudflare đang chạy thử thách JS, chờ thêm để hoàn tất
+        if (isChallengeHtml(htmlStr)) {
+            doc = browser.html(10000);
+            htmlStr = doc ? (doc.html() + "") : "";
+        }
+
+        if (!doc || isChallengeHtml(htmlStr)) {
+            return { ok: false, status: 403, doc: null, html: htmlStr };
+        }
+        return { ok: true, status: 200, doc: doc, html: htmlStr };
+    } catch (e) {
+        return { ok: false, status: 403, doc: null, html: "", error: e + "" };
     } finally {
         browser.close();
     }
-    return null;
 }
 
-function cover(img) {
-    if (!img) return "";
-    let src = img.attr("data-src") || img.attr("src");
-    return /nocover/.test(src) ? "" : absUrl(src);
-}
-
-// Book lists come in two layouts: search results (.result-card) and the
-// .item cards used for recommendations and lists.
-function parseBookList(doc) {
-    let data = [];
-    let seen = {};
-    function add(a, img, author, extra) {
-        if (!a) return;
-        let link = absUrl(a.attr("href"));
-        if (!/\/book\/\d+\.html/.test(link) || seen[link]) return;
-        seen[link] = true;
-        data.push({
-            name: (a.attr("title") || a.text()).trim(),
-            link: link,
-            cover: cover(img),
-            description: [author, extra].filter(Boolean).join(" · "),
-            host: BASE_URL
+function loadPage(url) {
+    try {
+        var res = fetch(url, {
+            headers: {
+                "User-Agent": getUA(),
+                "Referer": BASE_URL + "/",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+            },
+            timeout: 15000
         });
+        if (res.ok) {
+            var html = res.text() + "";
+            if (!isChallengeHtml(html)) {
+                return { ok: true, status: res.status, doc: Html.parse(html), html: html };
+            }
+        }
+    } catch (e) {
     }
-    doc.select(".result-card").forEach(function (e) {
-        add(e.select("a.book-title").first(), e.select(".book-cover img").first(),
-            e.select(".book-meta .author").text().trim(), e.select(".book-meta .badge").text().trim());
-    });
-    doc.select(".item").forEach(function (e) {
-        add(e.select("dt a").first() || e.select("a[href*='/book/']").first(), e.select(".cover img, img").first(),
-            e.select(".author").text().trim(), e.select(".more span").first() ? e.select(".more span").first().text().trim() : "");
-    });
-    return data;
+
+    // Tự động chuyển sang WebView Browser tích hợp của vBook khi gặp 403/503/Cloudflare
+    return fetchViaBrowser(url);
 }
 
-// "下一页" / "下一頁" link, or null on the last page.
-function nextLink(doc) {
-    let next = null;
-    doc.select("a").forEach(function (a) {
-        if (!next && /^下一[页頁]/.test(a.text().trim())) next = absUrl(a.attr("href"));
-    });
-    return next;
+function normalizeUrl(href) {
+    href = (href || "") + "";
+    href = href.trim();
+    if (!href) return "";
+    if (href.indexOf("//") === 0) return "https:" + href;
+    if (href.indexOf("http://") === 0 || href.indexOf("https://") === 0) return href;
+    return href.indexOf("/") === 0 ? BASE_URL + href : BASE_URL + "/" + href;
+}
+
+function normalizeHost(url) {
+    return ((url || "") + "").replace(/^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.)?([^:\/\n?]+)/img, BASE_URL);
 }
