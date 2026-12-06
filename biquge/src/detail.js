@@ -1,37 +1,73 @@
-load('config.js');
+load("config.js");
 
 function execute(url) {
-    let id = bookId(url);
-    if (!id) return Response.error("Link truyện không hợp lệ");
-    let doc = fetchDoc(BASE_URL + "/book/" + id + ".html");
-    if (!doc) return Response.error("Không tải được thông tin truyện");
+    url = normalizeHost(url);
 
-    let book = doc.select(".book").first();
-    if (!book) return Response.error("Không tìm thấy thông tin truyện");
+    var detailUrl = url;
+    if (/\/book\/\d+\/?$/.test(detailUrl)) {
+        detailUrl = detailUrl.replace(/\/?$/, ".html");
+    }
 
-    // <h2><span><i>作者：</i>…</span><span><i>字数：</i>…</span>…</h2>
-    let info = {};
-    let lines = [];
-    book.select(".right h2 span").forEach(function (span) {
-        let text = span.text().trim();
-        let m = text.match(/^(.+?)[：:]\s*(.*)$/);
-        if (!m) return;
-        info[m[1]] = m[2];
-        lines.push(m[1] + "：" + m[2]);
-    });
-    let latest = book.select(".status a").first();
-    if (latest) lines.push("最新章节：" + latest.text().trim());
+    var res = loadPage(detailUrl);
+    if ((!res.ok || !res.doc) && detailUrl !== url) {
+        res = loadPage(url);
+    }
+    if (!res.ok || !res.doc) return Response.error("Không thể tải thông tin truyện (HTTP " + res.status + ")");
 
-    let intro = book.select(".intro p").html() || book.select(".intro").html().replace(/^\s*小说简介：/, "");
-    let status = info["状态"] || info["狀態"] || "";
+    var html = res.html + "";
+    var doc = res.doc;
+
+    var name = (doc.select("h1 a").text() + "").trim();
+    if (!name) name = (doc.select("h1").text() + "").trim();
+    if (!name) name = (doc.select("meta[property=og:title]").attr("content") + "").trim();
+
+    var author = (doc.select("h2 span:first-of-type a").text() + "").trim();
+    if (!author) author = (doc.select("meta[property=og:novel:author]").attr("content") + "").trim();
+
+    var wordCount = (doc.select("h2 span:nth-of-type(2)").text() + "").replace(/字数[:：]?/, "").trim();
+    var lastChapter = (doc.select(".status a").text() + "").trim();
+    if (!lastChapter) lastChapter = (doc.select("meta[property=og:novel:latest_chapter_name]").attr("content") + "").trim();
+
+    var coverEl = doc.select(".cover img").first();
+    var cover = coverEl ? normalizeUrl((coverEl.attr("data-src") + "") || (coverEl.attr("src") + "")) : "";
+    if (!cover) cover = normalizeUrl((doc.select("meta[property=og:image]").attr("content") + "").trim());
+
+    var status = "";
+    var updated = "";
+    var statusMatch = html.match(/状态：\s*<\/i>\s*([^<]+)</);
+    if (statusMatch) status = statusMatch[1].trim();
+    if (!status) status = (doc.select("meta[property=og:novel:status]").attr("content") + "").trim();
+
+    var updatedMatch = html.match(/更新：\s*<\/i>\s*([^<]+)</);
+    if (updatedMatch) updated = updatedMatch[1].trim();
+    if (!updated) updated = (doc.select("meta[property=og:novel:update_time]").attr("content") + "").trim();
+
+    var introEl = doc.select(".intro p").first();
+    var description = introEl ? (introEl.html() + "").trim() : "";
+    if (!description) {
+        var introBox = doc.select(".intro").first();
+        description = introBox ? (introBox.text() + "").trim() : "";
+    }
+    if (!description) {
+        description = (doc.select("meta[property=og:description]").attr("content") + "").trim();
+    }
+
+    var detailParts = [];
+    if (author) detailParts.push("Tác giả: " + author);
+    if (wordCount) detailParts.push("Số chữ: " + wordCount);
+    if (status) detailParts.push("Trạng thái: " + status);
+    if (lastChapter) detailParts.push("Mới nhất: " + lastChapter);
+    if (updated) detailParts.push("Cập nhật: " + updated);
+
+    var ongoing = status.indexOf("完结") < 0 && status.indexOf("完本") < 0 && status.indexOf("全本") < 0 && status.indexOf("完結") < 0;
 
     return Response.success({
-        name: book.select(".right h1").text().trim(),
-        cover: cover(book.select(".cover img").first()),
-        author: book.select(".right h2 a[href*='/author/']").text().trim() || info["作者"] || "",
-        description: intro.replace(/　　/g, "<br>").replace(/^(\s*<br>)+/, "").trim(),
-        detail: lines.join("<br>"),
-        ongoing: !/完结|完結|完本|全本/.test(status),
-        host: BASE_URL
+        name: name + "",
+        cover: cover + "",
+        author: author + "",
+        description: description + "",
+        detail: detailParts.join("<br>") + "",
+        host: BASE_URL,
+        ongoing: ongoing
     });
 }
