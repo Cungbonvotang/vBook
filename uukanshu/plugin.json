@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "name": "UU看書 (uukanshu.cc)",
+    "author": "Cungbonvotang",
+    "version": 1,
+    "source": "https://uukanshu.cc",
+    "regexp": "(https?://)?(www\\.)?uukanshu\\.cc/book/\\d+/?",
+    "description": "Đọc truyện chữ Trung phồn thể trên trang uukanshu.cc",
+    "locale": "zh_TW",
+    "language": "javascript",
+    "type": "chinese_novel",
+    "nsfw": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  }
+}

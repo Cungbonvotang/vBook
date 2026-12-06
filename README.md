@@ -12,6 +12,7 @@ https://raw.githubusercontent.com/Cungbonvotang/vBook/main/plugin.json
 | 飘天文学 piaotia | https://www.piaotia.com |
 | Sáng Tác Việt | https://sangtacviet.app |
 | 笔趣阁 biquge.tw | https://www.biquge.tw |
+| UU看書 uukanshu.cc | https://uukanshu.cc |
 
 Sửa code trong `<tên>/src`, tăng `version` ở cả `<tên>/plugin.json` lẫn `plugin.json` gốc, rồi đóng gói lại:
 
