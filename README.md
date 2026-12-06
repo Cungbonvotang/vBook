@@ -3,7 +3,7 @@
 Thêm nguồn này vào vBook:
 
 ```
-https://raw.githubusercontent.com/Cungbonvotang/vbook/main/plugin.json
+https://raw.githubusercontent.com/Cungbonvotang/vBook/main/plugin.json
 ```
 
 | Extension | Trang |

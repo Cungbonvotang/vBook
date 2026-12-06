@@ -7,10 +7,10 @@
     {
       "name": "twkan",
       "author": "Cungbonvotang",
-      "path": "https://raw.githubusercontent.com/Cungbonvotang/vbook/main/twkan/plugin.zip",
+      "path": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/twkan/plugin.zip",
       "version": 1,
       "source": "https://twkan.com",
-      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vbook/main/twkan/icon.png",
+      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/twkan/icon.png",
       "description": "Đọc truyện trên trang 台灣小說網 (twkan.com)",
       "type": "chinese_novel",
       "locale": "zh_CN"
@@ -18,10 +18,10 @@
     {
       "name": "飘天文学 piaotia",
       "author": "Cungbonvotang",
-      "path": "https://raw.githubusercontent.com/Cungbonvotang/vbook/main/piaotia/plugin.zip",
+      "path": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/piaotia/plugin.zip",
       "version": 1,
       "source": "https://www.piaotia.com",
-      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vbook/main/piaotia/icon.png",
+      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/piaotia/icon.png",
       "description": "Đọc truyện trên trang 飘天文学 (piaotia.com)",
       "type": "chinese_novel",
       "locale": "zh_CN"
