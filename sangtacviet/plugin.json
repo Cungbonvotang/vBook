@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Sáng Tác Việt",
     "author": "Cungbonvotang",
-    "version": 1,
+    "version": 2,
     "source": "https://sangtacviet.app",
     "regexp": "(https?://)?(www\\.)?sangtacviet\\.[a-z]+/truyen/[a-z0-9]+/\\d+/\\d+(/\\d+)?/?",
     "description": "Đọc truyện trên trang Sáng Tác Việt (sangtacviet.app)",

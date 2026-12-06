@@ -15,7 +15,8 @@ function absUrl(url) {
     if (!url) return "";
     url = url.trim();
     if (url.indexOf("//") === 0) return "https:" + url;
-    if (url.indexOf("http") === 0) return normalizeUrl(url);
+    if (/^https?:\/\/(www\.)?sangtacviet\./.test(url)) return normalizeUrl(url);
+    if (url.indexOf("http") === 0) return url;
     return BASE_URL + (url.indexOf("/") === 0 ? "" : "/") + url;
 }
 
@@ -59,13 +60,15 @@ function parseBookList(doc) {
     let data = [];
     doc.select("#searchviewdiv a.booksearch").forEach(function (e) {
         let img = e.select("img").first();
-        let author = e.select(".searchbookauthor").first();
-        let chapters = e.select(".info span:nth-child(3)").text().trim();
+        let tags = [e.select(".searchbookauthor").text().trim()];
+        // First tags are the source site and the status, e.g. "qidian", "Còn Tiếp".
+        let plain = e.select("span.searchtag");
+        for (let i = 0; i < plain.size() && i < 2; i++) tags.push(plain.get(i).text().trim());
         data.push({
             name: capitalize(e.select(".searchbooktitle").first().text().trim()),
             link: absUrl(e.attr("href")),
             cover: img ? absUrl(img.attr("src")) : "",
-            description: [chapters ? chapters + " chương" : "", author ? author.text().trim() : ""].filter(Boolean).join(" - "),
+            description: tags.filter(Boolean).join(" · "),
             host: BASE_URL
         });
     });
