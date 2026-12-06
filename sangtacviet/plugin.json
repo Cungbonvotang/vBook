@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "name": "Sáng Tác Việt",
+    "author": "Cungbonvotang",
+    "version": 1,
+    "source": "https://sangtacviet.app",
+    "regexp": "(https?://)?(www\\.)?sangtacviet\\.[a-z]+/truyen/[a-z0-9]+/\\d+/\\d+(/\\d+)?/?",
+    "description": "Đọc truyện trên trang Sáng Tác Việt (sangtacviet.app)",
+    "locale": "vi_VN",
+    "language": "javascript",
+    "type": "novel",
+    "nsfw": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://sangtacviet.app",
+      "mode": "input",
+      "format": "text"
+    }
+  }
+}

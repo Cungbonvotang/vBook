@@ -25,6 +25,17 @@
       "description": "Đọc truyện trên trang 飘天文学 (piaotia.com)",
       "type": "chinese_novel",
       "locale": "zh_CN"
+    },
+    {
+      "name": "Sáng Tác Việt",
+      "author": "Cungbonvotang",
+      "path": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/sangtacviet/plugin.zip",
+      "version": 1,
+      "source": "https://sangtacviet.app",
+      "icon": "https://raw.githubusercontent.com/Cungbonvotang/vBook/main/sangtacviet/icon.png",
+      "description": "Đọc truyện trên trang Sáng Tác Việt (sangtacviet.app)",
+      "type": "novel",
+      "locale": "vi_VN"
     }
   ]
 }
