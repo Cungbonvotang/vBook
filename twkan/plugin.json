@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "name": "twkan",
+    "author": "Cungbonvotang",
+    "version": 1,
+    "source": "https://twkan.com",
+    "regexp": "(https?://)?(www\\.)?twkan\\.com/(book|txt)/\\d+",
+    "description": "Đọc truyện trên trang 台灣小說網 (twkan.com)",
+    "locale": "zh_CN",
+    "language": "javascript",
+    "type": "chinese_novel",
+    "nsfw": false
+  },
+  "script": {
+    "home": "home.js",
+    "genre": "genre.js",
+    "detail": "detail.js",
+    "search": "search.js",
+    "toc": "toc.js",
+    "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://twkan.com",
+      "mode": "input",
+      "format": "text"
+    }
+  }
+}
